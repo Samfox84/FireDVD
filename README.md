@@ -1,3 +1,16 @@
+# FireDVD (Fire TV build of Laser Media Player)
+
+This fork's `firetv` branch is Laser Media Player 0.2.1 set up for an
+offline Fire TV (Fire OS 7):
+
+- its own app ID (`io.github.samfox84.firedvd`) and name, so it installs
+  beside the original without clashing;
+- no update check (the TV is never online);
+- the remote's **Menu** button (three lines) jumps to the DVD's own menu.
+
+The APK is on this fork's Releases page. It uses the libVLC 0.2.1 ships
+with, so it matches the 0.2.1 source exactly.
+
 [![Release](https://img.shields.io/github/v/release/liblaser/LaserMediaPlayer)](https://github.com/liblaser/LaserMediaPlayer/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/liblaser/LaserMediaPlayer/total)](https://github.com/liblaser/LaserMediaPlayer/releases)
 <img src="https://img.shields.io/badge/Android-6.0%2B-3DDC84?logo=android&logoColor=white" />

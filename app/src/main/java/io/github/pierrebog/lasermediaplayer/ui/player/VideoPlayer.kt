@@ -299,6 +299,8 @@ private fun handleKey(key: Key, ui: PlayerUi, controller: PlayerController,
         Key.MediaPrevious -> { controller.previousChapter(); return true }
         Key.MediaFastForward -> { controller.seekBy(SEEK_STEP_MS); showControls(); return true }
         Key.MediaRewind -> { controller.seekBy(-SEEK_STEP_MS); showControls(); return true }
+        /* Fire TV remote: the menu key (three lines) goes to the disc's menu. */
+        Key.Menu -> { controller.openDiscMenu(); return true }
     }
     if (ui.inMenu) {
         val action = when (key) {

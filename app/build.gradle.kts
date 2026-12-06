@@ -7,7 +7,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-val appVersion = "0.2.1"
+val appVersion = "0.2.1-firetv1"
 
 /* F-Droid's build, asked for with -Pfdroid: F-Droid updates the app, which
  * then does not look for its releases itself. Without it, the build released
@@ -24,7 +24,7 @@ val keystore = rootProject.file("keystore.properties").takeIf { it.isFile }
  * than app-release.apk - LaserMediaPlayer-0.2.0-fdroid-release.apk for
  * F-Droid's build. */
 base {
-    archivesName = "LaserMediaPlayer-$appVersion" + if (fdroid) "-fdroid" else ""
+    archivesName = "FireDVD-$appVersion" + if (fdroid) "-fdroid" else ""
 }
 
 android {
@@ -32,12 +32,13 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "io.github.pierrebog.lasermediaplayer"
+        applicationId = "io.github.samfox84.firedvd"
         minSdk = 23
         targetSdk = 37
         versionCode = 2
         versionName = appVersion
-        buildConfigField("boolean", "UPDATE_CHECK", (!fdroid).toString())
+        /* FireDVD: the Fire TV is kept offline - no update check. */
+        buildConfigField("boolean", "UPDATE_CHECK", "false")
         /* The ABIs of the libVLC AAR. */
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
