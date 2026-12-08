@@ -1,6 +1,11 @@
 package io.github.pierrebog.lasermediaplayer
 
+import android.content.Context
 import android.content.Intent
+import android.media.tv.TvContract
+import android.media.tv.TvInputInfo
+import android.media.tv.TvInputManager
+import android.util.Log
 import android.graphics.Color
 import android.hardware.usb.UsbManager
 import android.os.Bundle
@@ -104,5 +109,27 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.action == UsbManager.ACTION_USB_DEVICE_ATTACHED) app.drives.refresh()
+    }
+
+    /* FireDVD: backing out of the app puts the TV back on HDMI 1. */
+    override fun finish() {
+        super.finish()
+        switchToHdmi1()
+    }
+
+    private fun switchToHdmi1() {
+        try {
+            val tim = getSystemService(Context.TV_INPUT_SERVICE) as? TvInputManager ?: return
+            val hdmi = tim.tvInputList.filter { it.type == TvInputInfo.TYPE_HDMI && it.parentId == null }
+            hdmi.forEach { Log.i("FireDVD", "HDMI input ${it.id} '${it.loadLabel(this)}'") }
+            val target = hdmi.firstOrNull { Regex("""HDMI\s*1\b""", RegexOption.IGNORE_CASE)
+                                                .containsMatchIn(it.loadLabel(this).toString()) }
+                ?: hdmi.minByOrNull { it.id } ?: return
+            Log.i("FireDVD", "switching to ${target.id}")
+            startActivity(Intent(Intent.ACTION_VIEW, TvContract.buildChannelUriForPassthroughInput(target.id))
+                              .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (e: Exception) {
+            Log.w("FireDVD", "could not switch to HDMI 1", e)
+        }
     }
 }
