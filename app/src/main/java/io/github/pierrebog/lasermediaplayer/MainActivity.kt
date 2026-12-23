@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.pierrebog.lasermediaplayer.settings.ThemeMode
+import io.github.pierrebog.lasermediaplayer.update.Updater
 import io.github.pierrebog.lasermediaplayer.ui.home.HomeScreen
 import io.github.pierrebog.lasermediaplayer.ui.home.HomeViewModel
 import io.github.pierrebog.lasermediaplayer.ui.home.PlaybackRequest
@@ -47,6 +48,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (intent?.action == Updater.ACTION_INSTALL_STATUS) Updater.onInstallStatus(this, intent)
         setContent {
             val theme by app.settings.theme.collectAsStateWithLifecycle()
             val systemDark = isSystemInDarkTheme()
@@ -109,6 +111,7 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.action == UsbManager.ACTION_USB_DEVICE_ATTACHED) app.drives.refresh()
+        if (intent.action == Updater.ACTION_INSTALL_STATUS) Updater.onInstallStatus(this, intent)
     }
 
     /* FireDVD: backing out of the app puts the TV back on HDMI 1. */

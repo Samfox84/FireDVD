@@ -10,6 +10,7 @@
 
     <!-- The audio CD lookup: MusicBrainz, and the Cover Art Archive. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- The libaacs provider, whose APK carries libaacs for libbluray - see
          NativeEnvironment.kt. Without this, it is reported missing on

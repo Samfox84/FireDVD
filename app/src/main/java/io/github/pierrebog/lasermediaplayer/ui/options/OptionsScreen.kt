@@ -1,6 +1,7 @@
 package io.github.pierrebog.lasermediaplayer.ui.options
 
 import androidx.activity.compose.BackHandler
+import io.github.pierrebog.lasermediaplayer.update.Updater
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -319,6 +320,15 @@ private fun InterfacePage(settings: AppSettings, metrics: OptionsMetrics, open: 
             { SwitchRow(stringResource(R.string.options_check_updates), checkUpdates, metrics,
                         onChange = settings::setCheckUpdates) }
         } else null,
+        {
+            val status by Updater.status.collectAsStateWithLifecycle()
+            val context = androidx.compose.ui.platform.LocalContext.current
+            ValueRow("Check for updates now", Updater.describe(status), metrics) {
+                val now = Updater.status.value
+                if (now is Updater.Status.Available) Updater.install(context, now.update)
+                else Updater.checkNow()
+            }
+        },
     )
     Section(stringResource(R.string.options_interface), metrics) {
         Rows(*rows.toTypedArray())

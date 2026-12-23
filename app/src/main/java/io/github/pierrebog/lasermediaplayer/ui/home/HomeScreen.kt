@@ -78,6 +78,7 @@ import io.github.pierrebog.lasermediaplayer.ui.theme.keyNavigation
 import io.github.pierrebog.lasermediaplayer.ui.theme.LaserColors
 import io.github.pierrebog.lasermediaplayer.ui.theme.LaserType
 import io.github.pierrebog.lasermediaplayer.update.AppUpdate
+import io.github.pierrebog.lasermediaplayer.update.Updater
 
 private enum class Sheet { AUDIO, SUBTITLES, VERSION, EPISODE }
 
@@ -290,11 +291,15 @@ private fun Header(selected: Drive?, update: AppUpdate?, form: FormFactor, onRef
  */
 @Composable
 private fun UpdateButton(update: AppUpdate, height: Dp, tv: Boolean, full: Boolean) {
-    val uriHandler = LocalUriHandler.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val status by Updater.status.collectAsStateWithLifecycle()
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val shape = RoundedCornerShape(height / 2)
-    val text = stringResource(R.string.update_available, update.version)
+    val text = when (val st = status) {
+        is Updater.Status.Downloading, Updater.Status.Installing, is Updater.Status.Failed -> Updater.describe(st)
+        else -> stringResource(R.string.update_available, update.version)
+    }
     Row(
         Modifier
             .height(height)
@@ -302,7 +307,7 @@ private fun UpdateButton(update: AppUpdate, height: Dp, tv: Boolean, full: Boole
             .background(if (focused) LaserColors.Text else LaserColors.Accent.copy(alpha = 0.12f))
             .border(1.dp, if (focused) Color.Transparent else LaserColors.Accent.copy(alpha = 0.6f), shape)
             .clickable(interactionSource = interaction, indication = null, role = Role.Button) {
-                runCatching { uriHandler.openUri(update.url) }
+                Updater.install(context, update)
             }
             .semantics { contentDescription = text }
             .padding(start = if (tv) 18.dp else 12.dp, end = if (tv) 22.dp else 14.dp),
@@ -312,7 +317,7 @@ private fun UpdateButton(update: AppUpdate, height: Dp, tv: Boolean, full: Boole
         val color = if (focused) LaserColors.Background else LaserColors.Accent
         Icon(painterResource(R.drawable.ic_download), contentDescription = null, tint = color,
              modifier = Modifier.size(if (tv) 22.dp else 20.dp))
-        Text(if (full) text else update.version, color = color, fontFamily = BodyFamily,
+        Text(if (full || status !is Updater.Status.Idle) text else update.version, color = color, fontFamily = BodyFamily,
              fontSize = if (tv) 18.sp else 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }

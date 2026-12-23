@@ -7,7 +7,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-val appVersion = "0.2.1-firetv2"
+val appVersion = "0.2.1-firetv3"
 
 /* F-Droid's build, asked for with -Pfdroid: F-Droid updates the app, which
  * then does not look for its releases itself. Without it, the build released
@@ -35,10 +35,10 @@ android {
         applicationId = "io.github.samfox84.firedvd"
         minSdk = 23
         targetSdk = 37
-        versionCode = 2
+        versionCode = 3
         versionName = appVersion
-        /* FireDVD: the Fire TV is kept offline - no update check. */
-        buildConfigField("boolean", "UPDATE_CHECK", "false")
+        /* FireDVD: updates come from the repository's "apk" branch. */
+        buildConfigField("boolean", "UPDATE_CHECK", "true")
         /* The ABIs of the libVLC AAR. */
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
