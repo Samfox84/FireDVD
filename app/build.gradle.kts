@@ -7,7 +7,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-val appVersion = "0.2.1-firetv4"
+val appVersion = "0.2.1-firetv5"
 
 /* F-Droid's build, asked for with -Pfdroid: F-Droid updates the app, which
  * then does not look for its releases itself. Without it, the build released
@@ -35,7 +35,7 @@ android {
         applicationId = "io.github.samfox84.firedvd"
         minSdk = 23
         targetSdk = 37
-        versionCode = 4
+        versionCode = 5
         versionName = appVersion
         /* FireDVD: updates come from the repository's "apk" branch. */
         buildConfigField("boolean", "UPDATE_CHECK", "true")
