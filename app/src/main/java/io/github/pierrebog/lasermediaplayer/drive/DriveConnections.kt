@@ -40,6 +40,10 @@ object DriveConnections {
         return connection
     }
 
+    /** FireDVD: [deviceName]'s connection itself, for the CD ripper. */
+    @Synchronized
+    fun connection(deviceName: String): UsbDeviceConnection? = connections[deviceName]
+
     /** [deviceName]'s descriptor, if it has a connection. */
     @Synchronized
     fun fd(deviceName: String): Int? = connections[deviceName]?.fileDescriptor

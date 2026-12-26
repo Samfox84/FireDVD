@@ -427,6 +427,28 @@ class DriveRepository(
         }
     }
 
+    /**
+     * FireDVD: runs [block] with [deviceName] to itself - nothing classifying
+     * or polling it, as during playback, the tray locked - for the CD ripper.
+     */
+    suspend fun <T> withDriveForRip(deviceName: String, block: suspend () -> T): T =
+        passLock.withLock {
+            withContext(Dispatchers.Main) {
+                quiet += deviceName
+                startPlayback(deviceName)
+            }
+            try {
+                /* A poll already under way finishes first. */
+                delay(POLL_INTERVAL + 500.milliseconds)
+                block()
+            } finally {
+                withContext(NonCancellable + Dispatchers.Main) {
+                    quiet -= deviceName
+                    endPlayback(deviceName, eject = false)
+                }
+            }
+        }
+
     /** Changes [disc] if it is still in its drive. */
     private fun updateDisc(disc: DiscInfo, change: (DiscInfo) -> DiscInfo) {
         _drives.update { list ->

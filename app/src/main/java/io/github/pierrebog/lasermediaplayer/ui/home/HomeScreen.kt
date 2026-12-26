@@ -79,6 +79,7 @@ import io.github.pierrebog.lasermediaplayer.ui.theme.LaserColors
 import io.github.pierrebog.lasermediaplayer.ui.theme.LaserType
 import io.github.pierrebog.lasermediaplayer.update.AppUpdate
 import io.github.pierrebog.lasermediaplayer.update.Updater
+import io.github.pierrebog.lasermediaplayer.rip.Ripper
 
 private enum class Sheet { AUDIO, SUBTITLES, VERSION, EPISODE }
 
@@ -204,6 +205,8 @@ fun HomeScreen(vm: HomeViewModel, onPlay: (PlaybackRequest) -> Unit, onOptions: 
                             onSubtitles = { sheet = Sheet.SUBTITLES },
                             onVersion = { sheet = Sheet.VERSION },
                             onEpisode = { sheet = Sheet.EPISODE },
+                            onRip = if (status.disc.kind == DiscKind.CD_AUDIO)
+                                        ({ Ripper.start(context, status.disc) }) else null,
                         )
                 }
             }
@@ -250,6 +253,8 @@ fun HomeScreen(vm: HomeViewModel, onPlay: (PlaybackRequest) -> Unit, onOptions: 
                 }
             },
         )
+        val rip by Ripper.status.collectAsStateWithLifecycle()
+        RipDialog(rip)
         if (loadingKeys) KeyFileLoadingDialog()
         keysError?.let { KeyFileErrorDialog(it) { keysError = null } }
     }
@@ -400,6 +405,7 @@ private fun DiscPanel(
     onSubtitles: () -> Unit,
     onVersion: () -> Unit,
     onEpisode: () -> Unit,
+    onRip: (() -> Unit)? = null,
 ) {
     val metrics = if (form == FormFactor.TV) TvMetrics else PhoneMetrics
     /* Lookup off: no case, a larger title - "sans affiche" in the mockups. */
@@ -529,6 +535,9 @@ private fun DiscPanel(
                 tracks()
                 Column(verticalArrangement = Arrangement.spacedBy(gap)) {
                     actions.forEachIndexed { i, action -> playButton(i, action) }
+                    if (onRip != null)
+                        PlayButton(text = "Rip to server", primary = false, metrics = metrics,
+                                   onClick = onRip, icon = R.drawable.ic_download)
                 }
             }
         }
@@ -701,4 +710,36 @@ private fun actionLabel(action: PlayAction, state: HomeState): String = when (ac
     PlayAction.NO_MENUS -> stringResource(R.string.play_from_start)
     PlayAction.AUDIO_PART -> stringResource(R.string.play_audio_part)
     PlayAction.VIDEO_PART -> stringResource(R.string.play_video_part)
+}
+
+/** FireDVD: the CD rip's progress, its result or its error. */
+@Composable
+private fun RipDialog(status: Ripper.Status) {
+    when (status) {
+        Ripper.Status.Idle -> {}
+        is Ripper.Status.Working -> AlertDialog(
+            onDismissRequest = {},
+            title = { Text("Ripping to server  ${status.percent}%") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Text(status.text)
+                    androidx.compose.material3.LinearProgressIndicator(
+                        progress = { status.percent / 100f },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = Ripper::cancel) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+        is Ripper.Status.Done, is Ripper.Status.Failed -> AlertDialog(
+            onDismissRequest = Ripper::dismiss,
+            title = { Text(if (status is Ripper.Status.Done) "Done" else "Couldn't finish") },
+            text = { Text(if (status is Ripper.Status.Done) status.text else (status as Ripper.Status.Failed).text) },
+            confirmButton = {
+                TextButton(onClick = Ripper::dismiss) { Text(stringResource(android.R.string.ok)) }
+            },
+        )
+    }
 }

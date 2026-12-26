@@ -2,6 +2,8 @@ package io.github.pierrebog.lasermediaplayer.ui.options
 
 import androidx.activity.compose.BackHandler
 import io.github.pierrebog.lasermediaplayer.update.Updater
+import io.github.pierrebog.lasermediaplayer.rip.RipSettings
+import io.github.pierrebog.lasermediaplayer.rip.Ripper
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -96,7 +98,8 @@ private enum class OptionsTab(@param:StringRes val label: Int, @param:DrawableRe
 }
 
 /** The choices opened from a row. */
-private enum class Picker { LANGUAGE, THEME, AUDIO, SUBTITLES, TMDB_KEY }
+private enum class Picker { LANGUAGE, THEME, AUDIO, SUBTITLES, TMDB_KEY,
+                            RIP_HOST, RIP_PORT, RIP_USER, RIP_PASSWORD, RIP_FOLDER }
 
 /** Sizes of the TV mockups, and of the phone's. */
 internal class OptionsMetrics(val big: Boolean) {
@@ -257,6 +260,43 @@ fun OptionsScreen(settings: AppSettings, onBack: () -> Unit) {
                     onDismiss = { picker = null },
                 )
             }
+            Picker.RIP_HOST, Picker.RIP_PORT, Picker.RIP_USER, Picker.RIP_PASSWORD, Picker.RIP_FOLDER -> {
+                val rip by RipSettings.config.collectAsStateWithLifecycle()
+                val which = picker!!
+                val (title, current) = when (which) {
+                    Picker.RIP_HOST -> "Server address" to rip.host
+                    Picker.RIP_PORT -> "SFTP port" to rip.port.toString()
+                    Picker.RIP_USER -> "Username" to rip.user
+                    Picker.RIP_PASSWORD -> "Password" to ""
+                    else -> "Folder on the server" to rip.folder
+                }
+                TextEntrySheet(
+                    title = title,
+                    current = current,
+                    form = form,
+                    hint = when (which) {
+                        Picker.RIP_HOST -> "The server's IP address or name, e.g. 192.168.1.199"
+                        Picker.RIP_PASSWORD -> "Your login password on the server. Kept only on this device."
+                        Picker.RIP_FOLDER -> "MP3s go in Artist/Album folders inside this one."
+                        else -> null
+                    },
+                    password = which == Picker.RIP_PASSWORD,
+                    number = which == Picker.RIP_PORT,
+                    onSave = { value ->
+                        picker = null
+                        RipSettings.update {
+                            when (which) {
+                                Picker.RIP_HOST -> it.copy(host = value.trim())
+                                Picker.RIP_PORT -> it.copy(port = value.toIntOrNull() ?: 22)
+                                Picker.RIP_USER -> it.copy(user = value.trim())
+                                Picker.RIP_PASSWORD -> it.copy(password = value)
+                                else -> it.copy(folder = value.trim())
+                            }
+                        }
+                    },
+                    onDismiss = { picker = null },
+                )
+            }
             null -> {}
         }
     }
@@ -332,6 +372,27 @@ private fun InterfacePage(settings: AppSettings, metrics: OptionsMetrics, open: 
     )
     Section(stringResource(R.string.options_interface), metrics) {
         Rows(*rows.toTypedArray())
+    }
+    RipSection(metrics, open)
+}
+
+/** FireDVD: where "Rip to server" sends a music CD. */
+@Composable
+private fun RipSection(metrics: OptionsMetrics, open: (Picker) -> Unit) {
+    val rip by RipSettings.config.collectAsStateWithLifecycle()
+    Section("Rip CDs to server", metrics,
+            footer = "Music CDs get a \"Rip to server\" button. Tracks are sent over SFTP and turned into " +
+                     "${rip.bitrate.removeSuffix("k")} kbps MP3s by ffmpeg on the server, in Artist/Album folders.") {
+        Rows(
+            { ValueRow("Server", "${rip.host}:${rip.port}", metrics) { open(Picker.RIP_HOST) } },
+            { ValueRow("SFTP port", rip.port.toString(), metrics) { open(Picker.RIP_PORT) } },
+            { ValueRow("Username", rip.user.ifEmpty { "Not set" }, metrics) { open(Picker.RIP_USER) } },
+            { ValueRow("Password", if (rip.password.isEmpty()) "Not set" else "••••••", metrics) {
+                open(Picker.RIP_PASSWORD) } },
+            { ValueRow("Folder", rip.folder, metrics) { open(Picker.RIP_FOLDER) } },
+            { ValueRow("Test connection", if (rip.ready) "Check now" else "Fill in the above first", metrics) {
+                if (rip.ready) Ripper.test() } },
+        )
     }
 }
 

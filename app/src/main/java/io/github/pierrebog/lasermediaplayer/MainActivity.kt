@@ -48,6 +48,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        io.github.pierrebog.lasermediaplayer.rip.RipSettings.init(this)
         if (intent?.action == Updater.ACTION_INSTALL_STATUS) Updater.onInstallStatus(this, intent)
         setContent {
             val theme by app.settings.theme.collectAsStateWithLifecycle()

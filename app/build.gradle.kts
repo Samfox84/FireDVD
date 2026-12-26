@@ -7,7 +7,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-val appVersion = "0.2.1-firetv3"
+val appVersion = "0.2.1-firetv4"
 
 /* F-Droid's build, asked for with -Pfdroid: F-Droid updates the app, which
  * then does not look for its releases itself. Without it, the build released
@@ -35,7 +35,7 @@ android {
         applicationId = "io.github.samfox84.firedvd"
         minSdk = 23
         targetSdk = 37
-        versionCode = 3
+        versionCode = 4
         versionName = appVersion
         /* FireDVD: updates come from the repository's "apk" branch. */
         buildConfigField("boolean", "UPDATE_CHECK", "true")
@@ -92,6 +92,8 @@ dependencies {
     /* libVLC 4 built by libvlcjni with laser, liblaser, libdvdcss and
      * libaacs support - see app/libs/README.md. */
     implementation(files("libs/libvlc-release.aar"))
+    /* FireDVD: SFTP to the server for "Rip to server". */
+    implementation("com.github.mwiede:jsch:0.2.26")
     implementation(libs.androidx.annotation)
 
     implementation(libs.androidx.core.ktx)
