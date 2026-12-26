@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import io.github.pierrebog.lasermediaplayer.update.Updater
 import io.github.pierrebog.lasermediaplayer.rip.RipSettings
 import io.github.pierrebog.lasermediaplayer.rip.Ripper
+import io.github.pierrebog.lasermediaplayer.rip.RipDialog
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -200,6 +201,8 @@ fun OptionsScreen(settings: AppSettings, onBack: () -> Unit) {
             }
         }
 
+        val ripStatus by Ripper.status.collectAsStateWithLifecycle()
+        RipDialog(ripStatus)
         when (picker) {
             Picker.LANGUAGE -> {
                 val current = settings.language
@@ -390,8 +393,15 @@ private fun RipSection(metrics: OptionsMetrics, open: (Picker) -> Unit) {
             { ValueRow("Password", if (rip.password.isEmpty()) "Not set" else "••••••", metrics) {
                 open(Picker.RIP_PASSWORD) } },
             { ValueRow("Folder", rip.folder, metrics) { open(Picker.RIP_FOLDER) } },
-            { ValueRow("Test connection", if (rip.ready) "Check now" else "Fill in the above first", metrics) {
-                if (rip.ready) Ripper.test() } },
+            {
+                val status by Ripper.status.collectAsStateWithLifecycle()
+                val value = when {
+                    !rip.ready -> "Fill in the above first"
+                    status is Ripper.Status.Working -> "Checking..."
+                    else -> "Check now"
+                }
+                ValueRow("Test connection", value, metrics) { if (rip.ready) Ripper.test() }
+            },
         )
     }
 }

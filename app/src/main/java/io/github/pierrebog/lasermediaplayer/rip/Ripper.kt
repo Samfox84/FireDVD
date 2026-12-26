@@ -205,6 +205,12 @@ object Ripper {
             /* A home server on the local network. */
             put("StrictHostKeyChecking", "no")
             put("PreferredAuthentications", "password,keyboard-interactive")
+            /* Older Android (Fire OS) has no elliptic-curve parameters, which
+             * JSch's default ECDH key exchange and ECDSA host keys need: plain
+             * Diffie-Hellman and RSA instead, which OpenSSH also offers. */
+            put("kex", "diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512," +
+                "diffie-hellman-group18-sha512,diffie-hellman-group14-sha256")
+            put("server_host_key", "rsa-sha2-512,rsa-sha2-256,ssh-rsa")
         })
         session.setServerAliveInterval(15_000)
         session.connect(15_000)

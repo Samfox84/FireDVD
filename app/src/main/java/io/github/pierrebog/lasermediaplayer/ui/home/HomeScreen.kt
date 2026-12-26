@@ -80,6 +80,7 @@ import io.github.pierrebog.lasermediaplayer.ui.theme.LaserType
 import io.github.pierrebog.lasermediaplayer.update.AppUpdate
 import io.github.pierrebog.lasermediaplayer.update.Updater
 import io.github.pierrebog.lasermediaplayer.rip.Ripper
+import io.github.pierrebog.lasermediaplayer.rip.RipDialog
 
 private enum class Sheet { AUDIO, SUBTITLES, VERSION, EPISODE }
 
@@ -710,36 +711,4 @@ private fun actionLabel(action: PlayAction, state: HomeState): String = when (ac
     PlayAction.NO_MENUS -> stringResource(R.string.play_from_start)
     PlayAction.AUDIO_PART -> stringResource(R.string.play_audio_part)
     PlayAction.VIDEO_PART -> stringResource(R.string.play_video_part)
-}
-
-/** FireDVD: the CD rip's progress, its result or its error. */
-@Composable
-private fun RipDialog(status: Ripper.Status) {
-    when (status) {
-        Ripper.Status.Idle -> {}
-        is Ripper.Status.Working -> AlertDialog(
-            onDismissRequest = {},
-            title = { Text("Ripping to server  ${status.percent}%") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Text(status.text)
-                    androidx.compose.material3.LinearProgressIndicator(
-                        progress = { status.percent / 100f },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = Ripper::cancel) { Text(stringResource(R.string.cancel)) }
-            },
-        )
-        is Ripper.Status.Done, is Ripper.Status.Failed -> AlertDialog(
-            onDismissRequest = Ripper::dismiss,
-            title = { Text(if (status is Ripper.Status.Done) "Done" else "Couldn't finish") },
-            text = { Text(if (status is Ripper.Status.Done) status.text else (status as Ripper.Status.Failed).text) },
-            confirmButton = {
-                TextButton(onClick = Ripper::dismiss) { Text(stringResource(android.R.string.ok)) }
-            },
-        )
-    }
 }
