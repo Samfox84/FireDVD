@@ -7,7 +7,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-val appVersion = "0.2.1-firetv6"
+val appVersion = "0.2.1-firetv7"
 
 /* F-Droid's build, asked for with -Pfdroid: F-Droid updates the app, which
  * then does not look for its releases itself. Without it, the build released
@@ -35,7 +35,7 @@ android {
         applicationId = "io.github.samfox84.firedvd"
         minSdk = 23
         targetSdk = 37
-        versionCode = 6
+        versionCode = 7
         versionName = appVersion
         /* FireDVD: updates come from the repository's "apk" branch. */
         buildConfigField("boolean", "UPDATE_CHECK", "true")
@@ -94,6 +94,8 @@ dependencies {
     implementation(files("libs/libvlc-release.aar"))
     /* FireDVD: SFTP to the server for "Rip to server". */
     implementation("com.github.mwiede:jsch:0.2.26")
+    /* curve25519 and Ed25519 for JSch, which Fire OS lacks. */
+    implementation("org.bouncycastle:bcprov-jdk18on:1.80")
     implementation(libs.androidx.annotation)
 
     implementation(libs.androidx.core.ktx)

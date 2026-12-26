@@ -199,18 +199,22 @@ object Ripper {
     private suspend fun currentCoroutineContextCheck() = kotlinx.coroutines.currentCoroutineContext().ensureActive()
 
     private fun connect(config: RipConfig): Session {
+        /* Fire OS's Android has no curve25519, elliptic curves or Ed25519 of
+         * its own, and newer OpenSSH servers offer nothing else: those come
+         * from the BouncyCastle library bundled with the app. */
+        JSch.setConfig("xdh", "com.jcraft.jsch.bc.XDH")
+        JSch.setConfig("ssh-ed25519", "com.jcraft.jsch.bc.SignatureEd25519")
+        JSch.setConfig("keypairgen.eddsa", "com.jcraft.jsch.bc.KeyPairGenEdDSA")
         val session = JSch().getSession(config.user, config.host, config.port)
         session.setPassword(config.password)
         session.setConfig(Properties().apply {
             /* A home server on the local network. */
             put("StrictHostKeyChecking", "no")
             put("PreferredAuthentications", "password,keyboard-interactive")
-            /* Older Android (Fire OS) has no elliptic-curve parameters, which
-             * JSch's default ECDH key exchange and ECDSA host keys need: plain
-             * Diffie-Hellman and RSA instead, which OpenSSH also offers. */
-            put("kex", "diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512," +
+            put("kex", "curve25519-sha256,curve25519-sha256@libssh.org," +
+                "diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512," +
                 "diffie-hellman-group18-sha512,diffie-hellman-group14-sha256")
-            put("server_host_key", "rsa-sha2-512,rsa-sha2-256,ssh-rsa")
+            put("server_host_key", "ssh-ed25519,rsa-sha2-512,rsa-sha2-256")
         })
         session.setServerAliveInterval(15_000)
         session.connect(15_000)
